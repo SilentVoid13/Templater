@@ -60,6 +60,25 @@ export class Editor {
         this.autocomplete = new Autocomplete(this.plugin);
         this.plugin.registerEditorSuggest(this.autocomplete);
 
+        // Selectively enable syntax highlighting via per-platform preferences.
+        // Populate the extension array before registering it so Obsidian picks
+        // it up without an expensive `workspace.updateOptions()` call on load.
+        if (this.desktopShouldHighlight() || this.mobileShouldHighlight()) {
+            await this.ensureTemplaterLanguage();
+            if (this.templaterLanguage) {
+                this.activeEditorExtensions.push(this.templaterLanguage);
+            }
+        }
+
+        // Dynamic reconfiguration is done by mutating this array and calling
+        // `Workspace.updateOptions` when toggling at runtime.
+        this.plugin.registerEditorExtension(this.activeEditorExtensions);
+    }
+
+    private async ensureTemplaterLanguage(): Promise<void> {
+        if (this.templaterLanguage !== undefined) {
+            return;
+        }
         // We define our overlay as a stand-alone extension and keep a reference
         // to it around. This lets us dynamically turn it on and off as needed.
         await this.registerCodeMirrorMode();
@@ -76,29 +95,22 @@ export class Editor {
                 ),
             );
         }
-
-        // Dynamic reconfiguration is now done by passing an array. If we modify
-        // that array and then call `Workspace.updateOptions` the new extension
-        // will be picked up.
-        this.plugin.registerEditorExtension(this.activeEditorExtensions);
-
-        // Selectively enable syntax highlighting via per-platform preferences.
-        if (this.desktopShouldHighlight() || this.mobileShouldHighlight()) {
-            await this.enable_highlighter();
-        }
     }
 
     async enable_highlighter(): Promise<void> {
         // Make sure it is idempotent
-        if (
-            this.activeEditorExtensions.length === 0 &&
-            this.templaterLanguage
-        ) {
-            // There should only ever be this one extension if the array is not
-            // empty.
-            this.activeEditorExtensions.push(this.templaterLanguage);
-            // This is expensive
-            this.plugin.app.workspace.updateOptions();
+        if (this.activeEditorExtensions.length === 0) {
+            await this.ensureTemplaterLanguage();
+            if (
+                this.activeEditorExtensions.length === 0 &&
+                this.templaterLanguage
+            ) {
+                // There should only ever be this one extension if the array is not
+                // empty.
+                this.activeEditorExtensions.push(this.templaterLanguage);
+                // This is expensive
+                this.plugin.app.workspace.updateOptions();
+            }
         }
     }
 

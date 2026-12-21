@@ -69,7 +69,6 @@ export class Templater {
 
     async setup(): Promise<void> {
         this.files_with_pending_templates = new Set();
-        await this.parser.init();
         await this.functions_generator.init();
         this.plugin.registerMarkdownPostProcessor((el, ctx) =>
             this.process_dynamic_templates(el, ctx),
