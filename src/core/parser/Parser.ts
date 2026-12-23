@@ -10,17 +10,35 @@ import { default as wasmbin } from "../../../node_modules/@silentvoid13/rusty_en
 
 export class Parser {
     private renderer!: Renderer;
+    private initPromise: Promise<void> | null = null;
 
-    async init() {
-        await init(wasmbin as InitInput);
-        const config = new ParserConfig("<%", "%>", "\0", "*", "-", "_", "tR");
-        this.renderer = new Renderer(config);
+    init(): Promise<void> {
+        if (!this.initPromise) {
+            this.initPromise = (async () => {
+                await init(wasmbin as InitInput);
+                const config = new ParserConfig(
+                    "<%",
+                    "%>",
+                    "\0",
+                    "*",
+                    "-",
+                    "_",
+                    "tR",
+                );
+                this.renderer = new Renderer(config);
+            })().catch((err) => {
+                this.initPromise = null;
+                throw err;
+            });
+        }
+        return this.initPromise;
     }
 
     async parse_commands(
         content: string,
         context: Record<string, unknown>,
     ): Promise<string> {
+        await this.init();
         return this.renderer.render_content(content, context) as string;
     }
 }

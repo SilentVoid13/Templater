@@ -54,7 +54,6 @@ export default class EventHandler {
                 ),
             );
         });
-        await this.update_syntax_highlighting();
         this.update_file_menu();
     }
 
