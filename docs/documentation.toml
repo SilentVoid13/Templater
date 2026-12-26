@@ -15,25 +15,40 @@ This is mostly useful when writing scripts requiring some context information.
 
 [tp.config.functions.template_file]
 name = "template_file"
-description = "The `TFile` object representing the template file."
+description = "The source template as an Obsidian `TFile`, or `undefined` when there is no source file."
 definition = "tp.config.template_file"
+example = '<% tp.config.template_file?.path ?? "No template file" %>'
 
 [tp.config.functions.target_file]
 name = "target_file"
-description = "The `TFile` object representing the target file where the template will be inserted."
+description = "The Obsidian `TFile` that Templater is processing. When you create a note from a template, this is the new note."
 definition = "tp.config.target_file"
+example = "<% tp.config.target_file.basename %>"
 
 [tp.config.functions.run_mode]
 name = "run_mode"
-description = "The `RunMode`, representing the way Templater was launched (Create new from template, Append to active file, ...)."
+description = """
+A number identifying how Templater was launched. Use the numeric values below to check the current `RunMode`.
+
+| Value | RunMode member | When it is used |
+| --- | --- | --- |
+| `0` | `CreateNewFromTemplate` | Creating a new note from a template |
+| `1` | `AppendActiveFile` | Inserting a template into the active file |
+| `2` | `OverwriteFile` | Applying a template or replacing commands in a specified file |
+| `3` | `OverwriteActiveFile` | Replacing commands in the active file |
+| `4` | `DynamicProcessor` | Rendering dynamic commands in preview mode |
+| `5` | `StartupTemplate` | Running a startup template |
+
+This example prints a heading only when creating a note from a template.
+"""
 definition = "tp.config.run_mode"
+example = '<% tp.config.run_mode === 0 ? "# " + tp.config.target_file.basename : "" %>'
 
 [tp.config.functions.active_file]
 name = "active_file"
-description = "The active file (if existing) when launching Templater."
-definition = "tp.config.active_file?"
-
-
+description = "The Obsidian `TFile` that was active when Templater started. It can differ from the target file. If no file was active, the value may be `null` or `undefined`."
+definition = "tp.config.active_file"
+example = '<% tp.config.active_file?.path ?? "No active file" %>'
 
 
 [tp.date]
