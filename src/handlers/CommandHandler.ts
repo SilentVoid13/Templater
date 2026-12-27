@@ -111,7 +111,7 @@ export class CommandHandler {
         if (hotkey.create_enabled) {
             this.plugin.addCommand({
                 id: `create-${template_path}`,
-                name: `Create ${template_name}`,
+                name: `Create new note from ${template_name}`,
                 icon: "templater-icon",
                 callback: async () => {
                     const template = resolve_template();
