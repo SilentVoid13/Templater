@@ -2,6 +2,8 @@
 
 This type of command allows us to execute JavaScript code.
 
+To declare a JavaScript execution command, use the opening tag `<%*` instead of `<%`. The closing tag is the same: `%>`.
+
 With a JavaScript Execution command, we can pretty much do everything that JavaScript allows us to do. Some examples are given below.
 
 We can still access the `tp` object and all the internal variables / functions from this type of command.
