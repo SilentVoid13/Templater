@@ -942,6 +942,19 @@ describe("Settings", () => {
             );
             await expectCommandRegistered(INSERT_DAILY_COMMAND_ID, true);
             await expectCommandRegistered(CREATE_DAILY_COMMAND_ID, true);
+
+            const names = await browser.executeObsidian(
+                ({ app }, ids) =>
+                    ids.map(
+                        (id) =>
+                            (app.commands.commands[id] as { name: string }).name,
+                    ),
+                [INSERT_DAILY_COMMAND_ID, CREATE_DAILY_COMMAND_ID],
+            );
+            expect(names).toEqual([
+                "Templater: Insert daily",
+                "Templater: Create new note from daily",
+            ]);
         });
 
         it("rejects a template that already has a hotkey", async () => {
