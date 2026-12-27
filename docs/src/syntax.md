@@ -10,6 +10,8 @@ A command **must** have both an opening tag `<%` and a closing tag `%>`.
 
 A complete command using the `tp.date.now` internal function would be: `<% tp.date.now() %>`
 
+A command opened with `<%*` instead of `<%` is a [JavaScript execution command](./commands/execution-command.md). It runs the JavaScript inside it and outputs nothing by default.
+
 ## Function syntax
 
 ### Objects hierarchy
