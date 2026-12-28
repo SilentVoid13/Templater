@@ -1,7 +1,10 @@
 import { TemplaterError } from "utils/Error";
 import { App, FuzzyMatch, FuzzySuggestModal } from "obsidian";
 
-export class SuggesterModal<T> extends FuzzySuggestModal<T> {
+// The modal works on item positions rather than on the items themselves, so
+// that items with the same value (for example several separators) still show
+// their own text.
+export class SuggesterModal<T> extends FuzzySuggestModal<number> {
     private resolve: (value: T) => void;
     private reject: (reason?: TemplaterError) => void;
     private submitted = false;
@@ -22,14 +25,17 @@ export class SuggesterModal<T> extends FuzzySuggestModal<T> {
         }
     }
 
-    getItems(): T[] {
-        return this.items;
+    getItems(): number[] {
+        return this.items.map((_, index) => index);
     }
 
     onOpen(): void {
         void super.onOpen();
         if (this.default_value !== undefined) {
-            this.inputEl.value = this.getItemText(this.default_value);
+            this.inputEl.value = this.getTextForItem(
+                this.default_value,
+                this.items.indexOf(this.default_value),
+            );
             this.inputEl.dispatchEvent(new InputEvent("input"));
         }
     }
@@ -41,7 +47,7 @@ export class SuggesterModal<T> extends FuzzySuggestModal<T> {
     }
 
     selectSuggestion(
-        value: FuzzyMatch<T>,
+        value: FuzzyMatch<number>,
         evt: MouseEvent | KeyboardEvent
     ): void {
         this.submitted = true;
@@ -49,17 +55,19 @@ export class SuggesterModal<T> extends FuzzySuggestModal<T> {
         this.onChooseSuggestion(value, evt);
     }
 
-    getItemText(item: T): string {
+    getItemText(index: number): string {
+        return this.getTextForItem(this.items[index], index);
+    }
+
+    private getTextForItem(item: T, index: number): string {
         if (this.text_items instanceof Function) {
             return this.text_items(item);
         }
-        return (
-            this.text_items[this.items.indexOf(item)] || "Undefined Text Item"
-        );
+        return this.text_items[index] || "Undefined Text Item";
     }
 
-    onChooseItem(item: T): void {
-        this.resolve(item);
+    onChooseItem(index: number): void {
+        this.resolve(this.items[index]);
     }
 
     async openAndGetValue(

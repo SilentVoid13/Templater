@@ -230,6 +230,21 @@ describe("InternalModuleSystem", () => {
         await VaultPage.expectFileToHaveContent("Untitled.md", "2");
     });
 
+    it("tp.system.suggester shows each text item when items share a value", async () => {
+        await resetVault("test/vault", {
+            "templates/tp.system.suggester.md": `<% await tp.system.suggester(["First", "Second", "Third"], ["same", "same", "other"]) %>`,
+        });
+        await EmptyStateViewPage.clickCreateNewNote();
+        await WorkspacePage.expectActiveTabToHaveText("Untitled");
+        await OpenInsertTemplateModalPage.open();
+        await OpenInsertTemplateModalPage.selectSuggestionByName(
+            "tp.system.suggester",
+        );
+        await SuggesterModalPage.selectSuggestionByName("Second");
+        await WorkspacePage.waitForAllTemplatesExecuted();
+        await VaultPage.expectFileToHaveContent("Untitled.md", "same");
+    });
+
     it("tp.system.suggester returns null on cancel when throw_on_cancel is not set", async () => {
         await resetVault("test/vault", {
             "templates/tp.system.suggester.md": `<% await tp.system.suggester(["Apple", "Banana"], ["apple", "banana"]) %>`,
