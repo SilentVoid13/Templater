@@ -631,47 +631,42 @@ export class Templater {
               getFrontMatterInfo(file_content).contentStart
             : file_content.length;
 
-        if (content_size == 0 && mode === "folder") {
-            if (!(file.parent instanceof TFolder)) {
-                return;
+        if (content_size == 0 && (mode === "folder" || mode === "regex")) {
+            let template_match: string | undefined;
+            if (mode === "folder") {
+                if (file.parent instanceof TFolder) {
+                    template_match = templater.get_new_file_template_for_folder(
+                        file.parent,
+                        file.extension,
+                    );
+                }
+            } else {
+                template_match = templater.get_new_file_template_for_file(file);
             }
-            const folder_template_match =
-                templater.get_new_file_template_for_folder(
-                    file.parent,
-                    file.extension,
+            if (template_match) {
+                const match = template_match;
+                const template_file: TFile = await errorWrapper(
+                    async (): Promise<TFile> => {
+                        return resolve_tfile(app, match);
+                    },
+                    `Couldn't find template ${match}`,
                 );
-            if (!folder_template_match) {
+                // errorWrapper failed
+                if (template_file == null) {
+                    return;
+                }
+                await templater.write_template_to_file(template_file, file);
                 return;
             }
-            const template_file: TFile = await errorWrapper(
-                async (): Promise<TFile> => {
-                    return resolve_tfile(app, folder_template_match);
-                },
-                `Couldn't find template ${folder_template_match}`,
-            );
-            // errorWrapper failed
-            if (template_file == null) {
+            // No template applies. A note that holds only frontmatter can
+            // still contain commands, so it is handled like any other note
+            // with content below. An empty file has nothing to process.
+            if (file_content.length === 0) {
                 return;
             }
-            await templater.write_template_to_file(template_file, file);
-        } else if (content_size == 0 && mode === "regex") {
-            const file_template_match =
-                templater.get_new_file_template_for_file(file);
-            if (!file_template_match) {
-                return;
-            }
-            const template_file: TFile = await errorWrapper(
-                async (): Promise<TFile> => {
-                    return resolve_tfile(app, file_template_match);
-                },
-                `Couldn't find template ${file_template_match}`,
-            );
-            // errorWrapper failed
-            if (template_file == null) {
-                return;
-            }
-            await templater.write_template_to_file(template_file, file);
-        } else if (is_markdown) {
+        }
+
+        if (is_markdown) {
             // Only folder and regex modes have rules to restrict to, so the
             // setting is hidden and ignored in "none" mode
             if (
