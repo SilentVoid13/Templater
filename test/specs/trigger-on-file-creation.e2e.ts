@@ -449,6 +449,19 @@ describe("only_trigger_for_matching_files", () => {
                 );
             });
 
+            it("processes commands in the frontmatter of a note that has no other content and matches no rule when disabled", async () => {
+                // https://github.com/SilentVoid13/Templater/issues/1655
+                await setup(mode, /*onlyRunMatched=*/false);
+                await VaultPage.createFile(
+                    "unruled/frontmatter.md",
+                    "---\ntitle: <% tp.file.title %>\n---\n",
+                );
+                await VaultPage.expectFileToHaveContent(
+                    "unruled/frontmatter.md",
+                    "---\ntitle: frontmatter\n---\n",
+                );
+            });
+
             it("processes commands in a file with content in a ruled location when disabled", async () => {
                 await setup(mode, /*onlyRunMatched=*/false);
                 await VaultPage.createFile(
